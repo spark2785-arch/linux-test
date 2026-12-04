@@ -414,19 +414,20 @@ let violationCount = 0;
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 document.addEventListener('keydown', e => {
-const k = (e.key || '').toUpperCase();
+  if (!ANTI_AI.enabled) return;
+  const k = (e.key || '').toUpperCase();
 
-const hardBlock =
-k === 'F12' ||
-(e.ctrlKey && e.shiftKey && ['I','J','C','K'].includes(k)) ||
-(e.ctrlKey && ['U','S','P'].includes(k)) ||
-(e.metaKey && e.altKey && ['I','J','C','U'].includes(k));
-if (hardBlock) { e.preventDefault(); e.stopPropagation(); return false; }
+  const hardBlock =
+    k === 'F12' ||
+    (e.ctrlKey && e.shiftKey && ['I','J','C','K'].includes(k)) ||
+    (e.ctrlKey && ['U','S','P'].includes(k)) ||
+    (e.metaKey && e.altKey && ['I','J','C','U'].includes(k));
+  if (hardBlock) { e.preventDefault(); e.stopPropagation(); return false; }
 
-if (testActive && !testFinished && (e.ctrlKey || e.metaKey)) {
-if (['C','X'].includes(k) && ANTI_AI.blockCopy) { e.preventDefault(); return false; }
-if (k === 'V' && ANTI_AI.blockPaste) { e.preventDefault(); return false; }
-}
+  if (testActive && !testFinished && (e.ctrlKey || e.metaKey)) {
+    if (['C','X'].includes(k) && ANTI_AI.blockCopy) { e.preventDefault(); return false; }
+    if (k === 'V' && ANTI_AI.blockPaste) { e.preventDefault(); return false; }
+  }
 }, true);
 
 document.addEventListener('copy', e => { if (testActive && !testFinished && ANTI_AI.blockCopy) e.preventDefault(); });
