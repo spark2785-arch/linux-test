@@ -1,0 +1,887 @@
+<write_to_file>
+<path>index.html</path>
+<content><!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Тест: Железо, Linux, Сети</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+min-height: 100vh;
+padding: 20px;
+color: #333;
+-webkit-user-select: none;
+user-select: none;
+}
+.container {
+max-width: 1100px;
+margin: 0 auto;
+background: #fff;
+border-radius: 16px;
+padding: 32px;
+box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.layout { display: grid; grid-template-columns: 1fr 200px; gap: 28px; align-items: start; }
+@media (max-width: 820px) {
+.layout { grid-template-columns: 1fr; }
+.sidebar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+.sidebar h4 { width: 100%; }
+.block-stat { margin-bottom: 0; }
+}
+.sidebar { background: #f8f9fc; border-radius: 12px; padding: 16px 12px; position: sticky; top: 20px; }
+.sidebar h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 14px; text-align: center; font-weight: 600; }
+.block-stat { text-align: center; margin-bottom: 14px; }
+.block-stat svg { display: block; margin: 0 auto 6px; }
+.block-name { font-size: 13px; font-weight: 600; color: #444; }
+.block-count { font-size: 12px; color: #999; margin-top: 2px; }
+.progress { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); transition: width 0.3s; }
+.header { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 14px; color: #666; align-items: center; flex-wrap: wrap; gap: 10px; }
+.timer { font-weight: 700; font-size: 18px; padding: 6px 14px; border-radius: 8px; background: #e8f5e9; color: #2e7d32; font-variant-numeric: tabular-nums; transition: all 0.3s; }
+.timer.warning { background: #ffebee; color: #c62828; animation: pulse 1s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.question { font-size: 20px; font-weight: 600; margin-bottom: 24px; line-height: 1.4; }
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option { padding: 16px 20px; border: 2px solid #e0e0e0; border-radius: 10px; cursor: pointer; transition: all 0.2s; background: #fafafa; font-size: 16px; text-align: left; }
+.option:hover:not(.disabled) { border-color: #667eea; background: #f0f4ff; }
+.option.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+.option.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+.option.disabled { cursor: default; }
+.text-answer {
+width: 100%; min-height: 110px; padding: 14px 16px;
+border: 2px solid #e0e0e0; border-radius: 10px;
+font-family: inherit; font-size: 15px; line-height: 1.5;
+resize: vertical; background: #fafafa; transition: all 0.2s;
+-webkit-user-select: text !important;
+user-select: text !important;
+}
+.text-answer:focus { outline: none; border-color: #667eea; background: #f0f4ff; }
+.text-answer:disabled { background: #f0f0f0; color: #555; cursor: default; }
+.text-hint { font-size: 13px; color: #999; margin-top: 8px; }
+.next-btn { margin-top: 20px; padding: 12px 28px; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; display: none; }
+.next-btn.show { display: inline-block; }
+.next-btn:hover { opacity: 0.9; }
+.final { text-align: center; padding: 20px 10px; }
+.final h2 { font-size: 32px; margin-bottom: 16px; }
+.final .status { font-size: 18px; padding: 10px 20px; border-radius: 8px; display: inline-block; margin-bottom: 20px; }
+.status.success { background: #d4edda; color: #155724; }
+.status.timeout { background: #f8d7da; color: #721c24; }
+.status.violation { background: #f8d7da; color: #842029; border: 2px solid #dc3545; font-weight: 600; }
+.score { font-size: 64px; font-weight: bold; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 20px 0; }
+.stats { display: flex; justify-content: center; gap: 30px; margin: 20px 0 30px; flex-wrap: wrap; }
+.stat-item { text-align: center; }
+.stat-item .label { font-size: 13px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+.stat-item .value { font-size: 22px; font-weight: 700; color: #333; margin-top: 4px; }
+.restart-btn { padding: 14px 32px; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 20px; }
+.restart-btn:hover { opacity: 0.9; }
+.scale { margin-top: 24px; text-align: left; background: #f8f9fc; border-radius: 12px; padding: 18px 20px; }
+.scale h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 12px; }
+.scale-item { font-size: 14px; line-height: 1.5; color: #555; padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid; opacity: 0.65; transition: all 0.25s; }
+.scale-item:last-child { margin-bottom: 0; }
+.scale-item.active { opacity: 1; box-shadow: 0 4px 16px rgba(0,0,0,0.12); transform: translateY(-1px); }
+.scale-good { background: #e8f5e9; border-color: #28a745; }
+.scale-mid { background: #fff3cd; border-color: #ffc107; }
+.scale-bad { background: #f8d7da; border-color: #dc3545; }
+.block-results { margin: 28px 0 8px; text-align: left; background: #f8f9fc; border-radius: 12px; padding: 18px 20px; }
+.block-results h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 14px; }
+.block-row { margin-bottom: 14px; }
+.block-row:last-child { margin-bottom: 0; }
+.block-row-head { display: flex; justify-content: space-between; font-size: 14px; color: #444; margin-bottom: 6px; font-weight: 500; }
+.bar { height: 10px; background: #e6e8f0; border-radius: 6px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 6px; transition: width 0.5s ease; }
+.wrong-report { margin: 28px 0 8px; text-align: left; background: #fff; border: 1px solid #f1d5d7; border-radius: 12px; padding: 18px 20px; }
+.wrong-report h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #b02a37; margin-bottom: 14px; }
+.wrong-item { background: #fafafa; border-left: 4px solid #dc3545; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+.wrong-item:last-child { margin-bottom: 0; }
+.wrong-q { font-weight: 600; font-size: 15px; line-height: 1.45; color: #333; margin-bottom: 12px; }
+.wrong-line { padding: 9px 12px; border-radius: 6px; margin-bottom: 6px; font-size: 14px; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; }
+.wrong-user { background: #f8d7da; color: #721c24; }
+.wrong-correct { background: #d4edda; color: #155724; }
+.wrong-explain { margin-top: 10px; padding: 12px 14px; background: #fff3cd; border-left: 3px solid #ffc107; border-radius: 4px; font-size: 14px; line-height: 1.5; color: #856404; }
+.bonus-notice { margin-bottom: 16px; padding: 12px 18px; background: linear-gradient(135deg, #d4edda, #b7e4c7); color: #155724; border-left: 4px solid #28a745; border-radius: 8px; font-size: 15px; font-weight: 600; animation: bonusSlideIn 0.45s ease-out; }
+@keyframes bonusSlideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+.timer.boost { background: #d4edda; color: #155724; box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.25); animation: timerBoost 1s ease-out; }
+@keyframes timerBoost { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.violation-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.25s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.violation-modal .vm-card { background: #fff; border-radius: 16px; max-width: 480px; padding: 32px 28px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); border-top: 6px solid #ffc107; }
+.violation-modal .vm-icon { font-size: 52px; margin-bottom: 14px; }
+.violation-modal h3 { font-size: 22px; margin-bottom: 14px; color: #333; }
+.violation-modal p { font-size: 15px; color: #555; line-height: 1.55; margin-bottom: 22px; }
+.violation-modal button { padding: 13px 32px; border: none; border-radius: 8px; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+.violation-modal button:hover { opacity: 0.9; }
+.rules-warning { margin: 20px 0; padding: 16px 20px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 8px; text-align: left; font-size: 14px; line-height: 1.55; color: #856404; }
+.rules-warning strong { color: #664d03; }
+.start-screen { text-align: center; padding: 40px 20px; }
+.start-screen h1 { font-size: 36px; margin-bottom: 20px; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.start-screen p { font-size: 16px; color: #666; margin-bottom: 20px; line-height: 1.6; }
+.name-input {
+width: 100%; max-width: 400px; padding: 14px 20px;
+border: 2px solid #e0e0e0; border-radius: 8px;
+font-size: 16px; margin-bottom: 20px;
+transition: border-color 0.2s;
+-webkit-user-select: text !important;
+user-select: text !important;
+}
+.name-input:focus { outline: none; border-color: #667eea; }
+.start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.thank-you { text-align: center; padding: 60px 20px; }
+.thank-you h2 { font-size: 32px; margin-bottom: 16px; color: #2e7d32; }
+.thank-you p { font-size: 18px; color: #666; line-height: 1.6; }
+.loading {
+display: inline-block; width: 20px; height: 20px;
+border: 3px solid #f3f3f3; border-top: 3px solid #667eea;
+border-radius: 50%; animation: spin 1s linear infinite;
+margin-left: 10px;
+}
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+// ========== НАСТРОЙКИ FORMSPREE ==========
+// ВСТАВЬТЕ СЮДА ВАШ URL ФОРМЫ ИЗ FORMSPREE (например: https://formspree.io/f/xabc1234)
+const FORMSPREE_URL = 'https://formspree.io/f/xvkaebwd';
+// ========================================
+
+/* ===================================================================
+НАСТРОЙКИ АНТИ-AI
+=================================================================== */
+const ANTI_AI = {
+enabled: true,
+maxWarnings: 0,
+graceMs: 3000,
+blockCopy: true,
+blockPaste: true
+};
+
+const TOTAL_TIME = 420;
+const TEXT_BONUS_SECONDS = 40;
+
+const questions = [
+{ cat: 'hardware', type: 'choice',
+q: "Какой образ Ubuntu вы выберете для установки на современный стандартный ПК с процессором Intel Core i5 или AMD Ryzen 5?",
+options: [
+"arm64 — самая современная и быстрая архитектура",
+"amd_x86_32 — максимальная совместимость со старым ПО",
+"amd_x86_64 — стандартное название 64-битной архитектуры для AMD и Intel"
+],
+correct: 2,
+explain: "amd64 (x86_64) — общее название 64-битной архитектуры x86 для AMD и Intel. arm64 — это для Apple Silicon, Raspberry Pi и серверов ARM."
+},
+{ cat: 'hardware', type: 'choice',
+q: "Какую функцию исторически выполнял «северный мост» (Northbridge) на материнской плате?",
+options: [
+"Преобразование переменного тока из сети в постоянный",
+"Высокоскоростная связь между процессором, RAM и видеокартой (PCIe)",
+"Управление медленными периферийными устройствами (USB, BIOS, аудио)"
+],
+correct: 1,
+explain: "Северный мост отвечал за быстрые шины. В современных системах его функции интегрированы в сам процессор (контроллер памяти и PCIe). Вариант В описывает южный мост."
+},
+{ cat: 'hardware', type: 'text',
+q: "В чём ключевое технологическое отличие NVMe-накопителей от классических SSD (SATA)?",
+keywords: [
+['pcie', 'pci e', 'pci express', 'шина pcie', 'шине pcie', 'pci-express'],
+['nvme'], ['ahci'], ['протокол', 'protocol'],
+['задержк', 'latency', 'латентн'],
+['скорост', 'speed', 'быстр', 'производительн'],
+['флеш', 'flash', 'nand'],
+['шин', 'bus'],
+['очеред', 'queue', 'многопоточ', 'параллел'],
+['m.2', 'm2', 'м2'], ['sata']
+],
+minMatches: 2,
+correctAnswer: "NVMe использует шину PCIe и специализированный протокол NVMe (в отличие от AHCI у SATA), что даёт значительно большую скорость и меньшие задержки.",
+explain: "Оба типа SSD не имеют движущихся частей. Ключевое отличие — интерфейс: SATA SSD работает через SATA/AHCI (~600 МБ/с), а NVMe — через PCIe с протоколом NVMe (гигабайты в секунду, очереди)."
+},
+{ cat: 'hardware', type: 'choice',
+q: "Какое основное отличие интерфейса SAS от SATA?",
+options: [
+"SAS имеет меньший форм-фактор, чем SATA",
+"SATA быстрее SAS при случайном чтении мелких файлов",
+"SAS поддерживает полнодуплексную передачу, мультипорт и более высокую надёжность"
+],
+correct: 2,
+explain: "SAS создан для серверов: полный дуплекс, мультипортность, подключение через экспандеры. SATA-диски можно подключить к SAS-контроллеру, но не наоборот."
+},
+{ cat: 'hardware', type: 'choice',
+q: "Какой RAID обеспечивает зеркалирование данных (полную копию) диска, позволяя продолжить работу при отказе одного из них?",
+options: ["RAID 0", "RAID 1", "RAID 5"],
+correct: 1,
+explain: "RAID 1 — зеркало (минимум 2 диска). RAID 0 — чередование без отказоустойчивости. RAID 5 — чередование с чётностью (минимум 3 диска)."
+},
+{ cat: 'hardware', type: 'text',
+q: "При нажатии кнопки питания вентиляторы запускаются, но изображения на мониторе нет. Какое действие является наиболее логичным ПЕРВЫМ шагом в диагностике?",
+keywords: [
+['кабел', 'cable', 'провод', 'шнур'],
+['монитор', 'monitor', 'дисплей', 'display', 'экран'],
+['beep', 'бип', 'писк', 'спикер', 'speaker', 'звуков', 'сигнал', 'динамик'],
+['код', 'code', 'последовательност'],
+['порт', 'port', 'разъем', 'hdmi', 'displayport', 'vga', 'dvi'],
+['видеокарт', 'gpu', 'graphics', 'дискрет', 'гпу'],
+['озу', 'ram', 'оператив', 'memory', 'память', 'dram'],
+['led', 'индикатор', 'лампочк', 'светодиод'],
+['debug', 'дебаг', 'отладк'],
+['переподключ', 'вытащ', 'вставить', 'достать', 'переустанов', 'resit', 'reseat', 'воткнут', 'передернуть'],
+['слот', 'slot', 'разъем']
+],
+minMatches: 2,
+correctAnswer: "Проверить кабель монитора (правильный ли порт — видеокарта, а не материнка), посмотреть beep-коды или DEBUG-LED, переподключить RAM/GPU.",
+explain: "Правило «от простого к сложному»: сначала кабели и порты, затем beep-коды / EZ Debug LED (укажут CPU/DRAM/VGA/BOOT), затем переустановка RAM и GPU."
+},
+
+{ cat: 'linux', type: 'choice',
+q: "Какова правильная последовательность этапов загрузки современной Linux-системы с момента нажатия кнопки питания?",
+options: [
+"Ядро (Kernel) → GRUB → UEFI/BIOS → systemd",
+"GRUB → UEFI/BIOS → systemd → Ядро (Kernel)",
+"UEFI/BIOS → Загрузчик (GRUB) → Ядро (Kernel) → init-система (systemd)"
+],
+correct: 2,
+explain: "Прошивка ищет загрузчик → GRUB загружает ядро и initramfs → ядро инициализирует железо → systemd (PID 1) поднимает сервисы."
+},
+{ cat: 'linux', type: 'choice',
+q: "Какой тип юнита systemd используется для описания фоновой службы (демона)?",
+options: [".service", ".target", ".mount"],
+correct: 0,
+explain: ".service — процесс/демон. .target — группа юнитов (аналог runlevel). .mount — точка монтирования."
+},
+{ cat: 'linux', type: 'choice',
+q: "Что означает флаг -y в команде sudo apt install nginx -y?",
+options: [
+"Установить пакет в фоновом режиме (yield)",
+"Автоматически отвечать «Yes» на все запросы подтверждения",
+"Проверить пакет на наличие уязвимостей перед установкой"
+],
+correct: 1,
+explain: "Флаг --yes критически важен для автоматизации (bash, Ansible, Dockerfile), чтобы скрипт не завис в ожидании ввода пользователя."
+},
+{ cat: 'linux', type: 'text',
+q: "Вы не можете создать новый файл, хотя df -h показывает 30% свободного места на диске. Какова наиболее вероятная причина?",
+keywords: [
+['inode', 'inod', 'инод', 'айнод', 'иноуд', 'инода', 'инодов'],
+['кончил', 'закончил', 'исчерп', 'переполн', 'заполн', 'нет свободн'],
+['df i', 'df'],
+['read only', 'readonly', 'ro', 'только для чтения', 'только чтение'],
+['мелк', 'много файл', 'множеств']
+],
+minMatches: 1,
+correctAnswer: "Закончились иноды (проверить df -i) — частая ситуация при множестве мелких файлов. Или ФС смонтирована в режиме read-only.",
+explain: "df -h показывает байты, а df -i — иноды. Если иноды кончились, место в байтах есть, но новый файл создать нельзя. Также проверить mount | grep ro."
+},
+{ cat: 'linux', type: 'choice',
+q: "Какая команда установит права на файл так, чтобы владелец мог читать и писать, а все остальные — только читать?",
+options: ["chmod 644 file", "chmod 777 file", "chown root:root file"],
+correct: 0,
+explain: "6 (rw-) владельцу, 4 (r--) группе, 4 (r--) остальным. chown меняет владельца, а не права. 777 — опасная практика."
+},
+{ cat: 'linux', type: 'choice',
+q: "Что означает Load Average (LA) = 70 на 4-ядерном процессоре, если при этом загрузка CPU в htop не превышает 2%?",
+options: [
+"Ошибка мониторинга, LA не может быть выше 100",
+"Процессы массово в D-state (непрерываемый сон) из-за высокой нагрузки на I/O",
+"Система заражена майнером, который маскирует свою активность"
+],
+correct: 1,
+explain: "LA считает и процессы в очереди на ресурсы (обычно ожидание диска/NFS). Высокий LA при низком CPU = узкое место в дисковой подсистеме."
+},
+{ cat: 'linux', type: 'text',
+q: "В чём ключевое отличие вывода команды dmesg от journalctl?",
+keywords: [
+['ядр', 'kernel', 'kern'],
+['ring', 'буфер', 'buffer', 'кольцев'],
+['systemd', 'system d'],
+['journal', 'journald', 'журнал'],
+['централиз', 'centraliz', 'aggregat', 'агрегат', 'собира'],
+['сервис', 'service', 'демон', 'daemon'],
+['аудит', 'audit'],
+['драйвер', 'driver'],
+['желез', 'hardware', 'оборудован'],
+['oom', 'out of memory']
+],
+minMatches: 2,
+correctAnswer: "dmesg — кольцевой буфер ядра (ring buffer): сообщения о железе, драйверах, OOM. journalctl — интерфейс к systemd-journald: централизованные логи сервисов, аудит, часть сообщений ядра.",
+explain: "dmesg читает ring buffer ядра. journalctl читает systemd-journald и агрегирует логи приложений/сервисов, аудит."
+},
+
+{ cat: 'network', type: 'choice',
+q: "Какой из перечисленных IP-адресов является «серым» (частным, RFC 1918) и не маршрутизируется в интернете напрямую?",
+options: ["192.168.1.50", "8.8.8.8", "172.32.1.10"],
+correct: 0,
+explain: "Частные диапазоны: 10.0.0.0/8, 172.16.0.0/12 (до 172.31.x.x), 192.168.0.0/16. Адрес 172.32.x.x уже публичный — частая ловушка!"
+},
+{ cat: 'network', type: 'text',
+q: "Для чего используется маска подсети (например, 255.255.255.0 или /24)?",
+keywords: [
+['сеть', 'сети', 'подсет', 'network', 'subnet', 'sub net'],
+['хост', 'host', 'узл'],
+['определ', 'identif', 'показыва', 'указыва', 'говорит'],
+['раздел', 'разгранич', 'разбива', 'отдел'],
+['часть', 'part'],
+['шлюз', 'gateway', 'gate way'],
+['локальн', 'local', 'напрямую', 'прямо'],
+['arp', 'mac'],
+['маршрут', 'route'],
+['адрес', 'address']
+],
+minMatches: 2,
+correctAnswer: "Маска подсети показывает, какая часть IP-адреса относится к сети, а какая — к хосту. По ней определяется, в локальной сети адресат или нужно отправлять через шлюз.",
+explain: "Маска (например /24 = 255.255.255.0) позволяет понять: если адресат в той же подсети — отправляем через ARP/MAC, если нет — через default gateway."
+},
+{ cat: 'network', type: 'choice',
+q: "Какой тип NAT используется, чтобы скрыть внутренние приватные адреса за одним публичным IP при выходе в интернет?",
+options: [
+"Dst-NAT (Destination NAT / Port Forwarding)",
+"DNS NAT",
+"Src-NAT (Source NAT / Masquerade)"
+],
+correct: 2,
+explain: "Src-NAT подменяет исходный адрес с частного на публичный при исходящем трафике. Dst-NAT — для проброса портов (внешний запрос на внутренний сервер)."
+},
+{ cat: 'network', type: 'choice',
+q: "На каких уровнях модели OSI преимущественно работают коммутатор (Switch) и маршрутизатор (Router)?",
+options: [
+"Switch: L2 (MAC), Router: L3 (IP)",
+"Switch: L1, Router: L7",
+"Оба работают на L4 (порты TCP/UDP)"
+],
+correct: 0,
+explain: "Switch строит таблицу MAC-адресов. Router строит таблицу маршрутизации на основе IP и пересылает между разными сетями."
+},
+{ cat: 'network', type: 'choice',
+q: "Что такое шлюз по умолчанию (default gateway) в настройках сети Linux?",
+options: [
+"IP-адрес DNS-сервера провайдера",
+"IP-адрес маршрутизатора для пакетов, если адресат не в локальной подсети",
+"Локальный IP, назначаемый при отсутствии DHCP"
+],
+correct: 1,
+explain: "Без корректного gateway машина увидит только свою подсеть, но не сможет выйти в интернет или в другие сети."
+},
+{ cat: 'network', type: 'choice',
+q: "Какая современная утилита в Linux пришла на смену ifconfig?",
+options: ["netstat", "nslookup", "ip (из пакета iproute2)"],
+correct: 2,
+explain: "ifconfig (net-tools) устарел. ip из iproute2 — современный стандарт, поддерживает policy routing, несколько IP на интерфейсе и т.д."
+},
+{ cat: 'network', type: 'choice',
+q: "Для чего используется технология VLAN?",
+options: [
+"Для логического разделения инфраструктуры на изолированные широковещательные домены",
+"Для увеличения физической длины сетевого кабеля",
+"Для шифрования трафика между коммутаторами"
+],
+correct: 0,
+explain: "VLAN (802.1Q) позволяет отделить трафик разных отделов/устройств на одних физических проводах, предотвращая широковещательные штормы."
+}
+];
+
+const BLOCK_LABELS = { hardware: 'Железо', linux: 'Linux', network: 'Сети' };
+const BLOCK_COLORS = { hardware: '#f59e0b', linux: '#667eea', network: '#10b981' };
+
+let current = 0;
+let score = 0;
+let answered = false;
+let timeLeft = TOTAL_TIME;
+let totalBonus = 0;
+let bonusGranted = new Set();
+let timerInterval = null;
+let finishReason = null;
+let wrongAnswers = [];
+let blockStats = {
+hardware: { correct: 0, total: 0 },
+linux: { correct: 0, total: 0 },
+network: { correct: 0, total: 0 }
+};
+
+let userName = '';
+
+/* ---------- Состояние анти-AI ---------- */
+let testActive = false;
+let testFinished = false;
+let modalOpen = false;
+let modalClosedAt = 0;
+let awayStartedAt = null;
+let violationCount = 0;
+
+/* ---------- Глобальные блокировки ---------- */
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+const k = (e.key || '').toUpperCase();
+
+const hardBlock =
+k === 'F12' ||
+(e.ctrlKey && e.shiftKey && ['I','J','C','K'].includes(k)) ||
+(e.ctrlKey && ['U','S','P'].includes(k)) ||
+(e.metaKey && e.altKey && ['I','J','C','U'].includes(k));
+if (hardBlock) { e.preventDefault(); e.stopPropagation(); return false; }
+
+if (testActive && !testFinished && (e.ctrlKey || e.metaKey)) {
+if (['C','X'].includes(k) && ANTI_AI.blockCopy) { e.preventDefault(); return false; }
+if (k === 'V' && ANTI_AI.blockPaste) { e.preventDefault(); return false; }
+}
+}, true);
+
+document.addEventListener('copy', e => { if (testActive && !testFinished && ANTI_AI.blockCopy) e.preventDefault(); });
+document.addEventListener('cut', e => { if (testActive && !testFinished && ANTI_AI.blockCopy) e.preventDefault(); });
+document.addEventListener('paste', e => { if (testActive && !testFinished && ANTI_AI.blockPaste) e.preventDefault(); });
+
+/* ---------- Детекция ухода со страницы ---------- */
+function handleAwayStart() {
+if (!ANTI_AI.enabled || !testActive || testFinished || modalOpen) return;
+if (awayStartedAt !== null) return;
+awayStartedAt = Date.now();
+}
+
+function handleAwayEnd() {
+if (!ANTI_AI.enabled || !testActive || testFinished || modalOpen) return;
+if (awayStartedAt === null) return;
+const awayMs = Date.now() - awayStartedAt;
+awayStartedAt = null;
+if (awayMs < ANTI_AI.graceMs) return;
+if (Date.now() - modalClosedAt < 500) return;
+registerViolation(awayMs);
+}
+
+document.addEventListener('visibilitychange', () => {
+if (document.hidden) handleAwayStart();
+else handleAwayEnd();
+});
+window.addEventListener('blur', handleAwayStart);
+window.addEventListener('focus', handleAwayEnd);
+
+function registerViolation(awayMs) {
+violationCount++;
+if (violationCount > ANTI_AI.maxWarnings) {
+terminateByViolation(awayMs);
+} else {
+showViolationWarning(violationCount, awayMs);
+}
+}
+
+function showViolationWarning(attempt, awayMs) {
+modalOpen = true;
+const overlay = document.createElement('div');
+overlay.className = 'violation-modal';
+const sec = Math.max(1, Math.round(awayMs / 1000));
+overlay.innerHTML = `
+<div class="vm-card">
+<div class="vm-icon">⚠️</div>
+<h3>Обнаружено переключение</h3>
+<p>
+Вы отсутствовали на странице теста <strong>${sec} сек</strong>.
+Это предупреждение <strong>${attempt}</strong> из ${ANTI_AI.maxWarnings}.
+Следующее переключение — и тест будет <strong>аннулирован</strong>.
+</p>
+<button onclick="closeViolationWarning()">Продолжить тест</button>
+</div>`;
+document.body.appendChild(overlay);
+}
+
+function closeViolationWarning() {
+const overlay = document.querySelector('.violation-modal');
+if (overlay) overlay.remove();
+modalOpen = false;
+modalClosedAt = Date.now();
+}
+
+function terminateByViolation(awayMs) {
+const overlay = document.querySelector('.violation-modal');
+if (overlay) overlay.remove();
+modalOpen = false;
+score = 0;
+wrongAnswers = [];
+finishReason = 'violation';
+finishTest();
+}
+
+/* ---------- Общая логика ---------- */
+function resetBlockStats() {
+blockStats = {
+hardware: { correct: 0, total: 0 },
+linux: { correct: 0, total: 0 },
+network: { correct: 0, total: 0 }
+};
+questions.forEach(q => { blockStats[q.cat].total++; });
+}
+
+function formatTime(sec) {
+const m = Math.floor(sec / 60);
+const s = sec % 60;
+return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function startTimer() {
+stopTimer();
+timerInterval = setInterval(() => {
+timeLeft--;
+updateTimerDisplay();
+if (timeLeft <= 0) { finishReason = 'timeout'; finishTest(); }
+}, 1000);
+}
+
+function stopTimer() {
+if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function updateTimerDisplay(flash) {
+const timerEl = document.getElementById('timer');
+if (!timerEl) return;
+timerEl.textContent = '⏱ ' + formatTime(timeLeft);
+if (timeLeft <= 60) timerEl.classList.add('warning');
+else timerEl.classList.remove('warning');
+if (flash) {
+timerEl.classList.add('boost');
+setTimeout(() => timerEl.classList.remove('boost'), 1000);
+}
+}
+
+function normalizeText(s) {
+return (s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function gradeText(q, userText) {
+const text = normalizeText(userText);
+if (!text) return { matched: 0, correct: false };
+const matched = q.keywords.filter(concept =>
+concept.some(variant => text.includes(normalizeText(variant)))
+).length;
+return { matched, correct: matched >= q.minMatches };
+}
+
+function renderSidebar() {
+const items = Object.entries(blockStats).map(([key, s]) => {
+const pct = s.total ? Math.round(s.correct / s.total * 100) : 0;
+const r = 32, c = 2 * Math.PI * r, offset = c - (pct / 100) * c;
+return `
+<div class="block-stat">
+<svg width="80" height="80" viewBox="0 0 80 80">
+<circle cx="40" cy="40" r="${r}" fill="none" stroke="#e6e8f0" stroke-width="8"/>
+<circle cx="40" cy="40" r="${r}" fill="none" stroke="${BLOCK_COLORS[key]}" stroke-width="8"
+stroke-dasharray="${c}" stroke-dashoffset="${offset}"
+stroke-linecap="round" transform="rotate(-90 40 40)"
+style="transition: stroke-dashoffset 0.4s;"/>
+<text x="40" y="46" text-anchor="middle" font-size="15" font-weight="700" fill="#333">${pct}%</text>
+</svg>
+<div class="block-name">${BLOCK_LABELS[key]}</div>
+<div class="block-count">${s.correct} / ${s.total}</div>
+</div>`;
+}).join('');
+return `<aside class="sidebar"><h4>Прогресс по блокам</h4>${items}</aside>`;
+}
+
+function refreshSidebar() {
+const sb = document.querySelector('.sidebar');
+if (!sb) return;
+const wrapper = document.createElement('div');
+wrapper.innerHTML = renderSidebar();
+sb.replaceWith(wrapper.firstElementChild);
+}
+
+/* ---------- Стартовый экран ---------- */
+function showStartScreen() {
+stopTimer();
+testActive = false;
+testFinished = false;
+violationCount = 0;
+awayStartedAt = null;
+modalOpen = false;
+
+const app = document.getElementById('app');
+const totalTextQ = questions.filter(q => q.type === 'text').length;
+const maxTotal = TOTAL_TIME + totalTextQ * TEXT_BONUS_SECONDS;
+
+const ruleText = ANTI_AI.maxWarnings === 0
+? 'При переключении на другую вкладку/окно тест <strong>аннулируется сразу</strong> с результатом 0.'
+: `Допускается ${ANTI_AI.maxWarnings} предупреждени${ANTI_AI.maxWarnings === 1 ? 'е' : 'я'}, после чего тест аннулируется.`;
+
+app.innerHTML = `
+<div class="start-screen">
+<h1>Тест: Железо, Linux, Сети</h1>
+<p>
+${questions.length} вопросов • ${Math.round(TOTAL_TIME/60)} минут базово
++${TEXT_BONUS_SECONDS} сек за каждый открытый ответ (до ${formatTime(maxTotal)})
+</p>
+<div class="rules-warning">
+<strong>⚠️ Правила прохождения:</strong><br>
+• Не переключайтесь на другие вкладки и окна — это фиксируется автоматически.<br>
+• ${ruleText}<br>
+• Копирование вопросов и вставка текста из буфера обмена заблокированы.
+</div>
+<input type="text" class="name-input" id="nameInput" placeholder="Введите ваше ФИО" autocomplete="name">
+<br>
+<button class="restart-btn start-btn" id="startBtn" disabled>🚀 Начать тест</button>
+</div>`;
+
+const nameInput = document.getElementById('nameInput');
+const startBtn = document.getElementById('startBtn');
+
+nameInput.addEventListener('input', () => {
+startBtn.disabled = nameInput.value.trim().length === 0;
+});
+
+nameInput.addEventListener('keypress', (e) => {
+if (e.key === 'Enter' && nameInput.value.trim().length > 0) {
+startTest();
+}
+});
+
+startBtn.addEventListener('click', startTest);
+}
+
+function startTest() {
+userName = document.getElementById('nameInput').value.trim();
+current = 0;
+score = 0;
+timeLeft = TOTAL_TIME;
+totalBonus = 0;
+bonusGranted = new Set();
+finishReason = null;
+answered = false;
+wrongAnswers = [];
+violationCount = 0;
+awayStartedAt = null;
+modalOpen = false;
+testFinished = false;
+testActive = true;
+resetBlockStats();
+render();
+startTimer();
+}
+
+/* ---------- Рендер вопроса ---------- */
+function render() {
+const app = document.getElementById('app');
+if (current >= questions.length) {
+finishReason = 'completed';
+finishTest();
+return;
+}
+const q = questions[current];
+const isText = q.type === 'text';
+
+let justGrantedBonus = false;
+if (isText && !bonusGranted.has(current)) {
+bonusGranted.add(current);
+timeLeft += TEXT_BONUS_SECONDS;
+totalBonus += TEXT_BONUS_SECONDS;
+justGrantedBonus = true;
+}
+
+const mainHtml = `
+<div class="progress"><div class="progress-bar" style="width:${current/questions.length*100}%"></div></div>
+<div class="header">
+<span>Вопрос ${current + 1} из ${questions.length}</span>
+<div class="timer" id="timer">⏱ ${formatTime(timeLeft)}</div>
+<span>Правильных: ${score}</span>
+</div>
+${justGrantedBonus ? `<div class="bonus-notice">⏱ Добавлено ${TEXT_BONUS_SECONDS} секунд на развёрнутый ответ</div>` : ''}
+<div class="question">${q.q}</div>
+${isText ? `
+<textarea id="text-answer" class="text-answer" rows="4"
+placeholder="Напишите ответ своими словами, кратко и по существу..."></textarea>
+<div class="text-hint">Вставка из буфера обмена отключена — ответ нужно набрать самостоятельно.</div>
+<button class="next-btn" id="text-submit">Ответить</button>
+` : `
+<div class="options">
+${q.options.map((opt, i) => `
+<button class="option" data-i="${i}">
+<strong>${String.fromCharCode(65+i)})</strong> ${opt}
+</button>`).join('')}
+</div>
+`}
+<button class="next-btn" id="next">Далее →</button>
+`;
+
+app.innerHTML = `<div class="layout"><div class="main">${mainHtml}</div>${renderSidebar()}</div>`;
+answered = false;
+updateTimerDisplay(justGrantedBonus);
+
+if (isText) {
+const submitBtn = document.getElementById('text-submit');
+const textEl = document.getElementById('text-answer');
+submitBtn.classList.add('show');
+submitBtn.addEventListener('click', () => submitTextAnswer());
+textEl.addEventListener('keydown', (e) => {
+if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+e.preventDefault(); submitTextAnswer();
+}
+});
+} else {
+document.querySelectorAll('.option').forEach(btn => {
+btn.addEventListener('click', () => selectChoiceAnswer(parseInt(btn.dataset.i)));
+});
+}
+
+document.getElementById('next').addEventListener('click', () => { current++; render(); });
+}
+
+function selectChoiceAnswer(i) {
+if (answered) return;
+answered = true;
+const q = questions[current];
+document.querySelectorAll('.option').forEach((o, idx) => {
+o.classList.add('disabled');
+if (idx === q.correct) o.classList.add('correct');
+if (idx === i && i !== q.correct) o.classList.add('wrong');
+});
+if (i === q.correct) {
+score++;
+blockStats[q.cat].correct++;
+refreshSidebar();
+} else {
+wrongAnswers.push({
+q: q.q,
+userAnswer: q.options[i],
+correctAnswer: q.options[q.correct],
+explain: q.explain
+});
+}
+document.getElementById('next').classList.add('show');
+}
+
+function submitTextAnswer() {
+if (answered) return;
+const textEl = document.getElementById('text-answer');
+const submitBtn = document.getElementById('text-submit');
+const userText = textEl.value;
+const q = questions[current];
+const grade = gradeText(q, userText);
+answered = true;
+
+if (grade.correct) {
+score++;
+blockStats[q.cat].correct++;
+refreshSidebar();
+} else {
+wrongAnswers.push({
+q: q.q,
+userAnswer: userText.trim() || '(пусто)',
+correctAnswer: q.correctAnswer,
+explain: q.explain
+});
+}
+
+textEl.disabled = true;
+submitBtn.classList.remove('show');
+document.getElementById('next').classList.add('show');
+}
+
+/* ---------- Финальный экран с отправкой на Formspree ---------- */
+function blockResultRows() {
+return Object.entries(blockStats).map(([key, s]) => {
+const pct = s.total ? Math.round(s.correct / s.total * 100) : 0;
+return `
+<div class="block-row">
+<div class="block-row-head">
+<span>${BLOCK_LABELS[key]}</span><span>${s.correct} / ${s.total} (${pct}%)</span>
+</div>
+<div class="bar"><div class="bar-fill" style="width:${pct}%; background:${BLOCK_COLORS[key]};"></div></div>
+</div>`;
+}).join('');
+}
+
+function scaleHtml(finalScore) {
+const items = [
+{ range: '16–20 правильных ответов', text: 'Сильный кандидат, смело переходите к глубоким практическим кейсам и обсуждению опыта.', cls: 'scale-good', active: finalScore >= 16 },
+{ range: '10–15 правильных ответов', text: 'База есть, но есть пробелы. На интервью стоит углубиться именно в те блоки, где были ошибки.', cls: 'scale-mid', active: finalScore >= 10 && finalScore <= 15 },
+{ range: 'Менее 10', text: 'Кандидат, скорее всего, не соответствует уровню, подразумевающему самостоятельную работу с инфраструктурой.', cls: 'scale-bad', active: finalScore < 10 }
+];
+return items.map(it => `
+<div class="scale-item ${it.cls} ${it.active ? 'active' : ''}">
+<strong>${it.range}:</strong> ${it.text}
+</div>`).join('');
+}
+
+function wrongReportHtml() {
+if (!wrongAnswers.length) return '';
+const items = wrongAnswers.map((w, idx) => `
+<div class="wrong-item">
+<div class="wrong-q">${idx + 1}. ${w.q}</div>
+<div class="wrong-line wrong-user"><strong>Ответ кандидата:</strong> ${w.userAnswer}</div>
+<div class="wrong-line wrong-correct"><strong>Эталонный ответ:</strong> ${w.correctAnswer}</div>
+<div class="wrong-explain"><strong>💡 Пояснение:</strong> ${w.explain}</div>
+</div>`).join('');
+return `<div class="wrong-report"><h3>Работа над ошибками (${wrongAnswers.length})</h3>${items}</div>`;
+}
+
+async function finishTest() {
+if (testFinished) return;
+testFinished = true;
+testActive = false;
+stopTimer();
+
+const app = document.getElementById('app');
+const pct = Math.round(score / questions.length * 100);
+const totalBudget = TOTAL_TIME + totalBonus;
+const timeSpent = Math.max(0, totalBudget - timeLeft);
+
+app.innerHTML = `
+<div class="thank-you">
+<h2>Отправка результата...</h2>
+<p>Пожалуйста, подождите<span class="loading"></span></p>
+</div>
+`;
+
+const finishText =
+finishReason === 'violation' ? 'Нарушение (аннулировано)' :
+finishReason === 'timeout' ? 'Время вышло' : 'Завершен';
+
+const wrongText = wrongAnswers.length > 0
+? wrongAnswers.map((w, i) => `${i+1}. ${w.q}\nОтвет: ${w.userAnswer}\nПравильно: ${w.correctAnswer}`).join('\n\n---\n\n')
+: 'Ошибок нет!';
+
+const formData = new FormData();
+formData.append('ФИО', userName);
+formData.append('Дата', new Date().toLocaleString('ru-RU'));
+formData.append('Правильных ответов', score);
+formData.append('Всего вопросов', questions.length);
+formData.append('Процент', pct + '%');
+formData.append('Время', formatTime(timeSpent));
+formData.append('Статус', finishText);
+formData.append('Железо', blockStats.hardware.correct + '/' + blockStats.hardware.total);
+formData.append('Linux', blockStats.linux.correct + '/' + blockStats.linux.total);
+formData.append('Сети', blockStats.network.correct + '/' + blockStats.network.total);
+formData.append('Ошибки', wrongText);
+
+try {
+await fetch(FORMSPREE_URL, {
+method: 'POST',
+body: formData,
+headers: {
+'Accept': 'application/json'
+}
+});
+
+app.innerHTML = `
+<div class="thank-you">
+<h2>✅ Спасибо за прохождение теста!</h2>
+<p>Ваш результат успешно сохранён.<br>Результаты будут проанализированы преподавателем.</p>
+</div>
+`;
+} catch (error) {
+console.error('Ошибка отправки:', error);
+app.innerHTML = `
+<div class="thank-you">
+<h2>⚠️ Произошла ошибка</h2>
+<p>Не удалось отправить результат. Пожалуйста, сообщите преподавателю.</p>
+</div>
+`;
+}
+}
+
+function restart() { showStartScreen(); }
+
+showStartScreen();
+</script>
+</body>
+</html>
+</content>
+</write_to_file>
